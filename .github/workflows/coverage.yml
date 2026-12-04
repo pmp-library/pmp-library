@@ -33,7 +33,7 @@ jobs:
       - name: Configure, Build, and Test
         run: |
           cmake --preset coverage
-          cmake --build --preset coverage -j\$(nproc)
+          cmake --build --preset coverage --parallel
           ctest --preset coverage
 
       - name: Generate Coverage Summary
