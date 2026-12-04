@@ -97,8 +97,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug"
     # gather data
     COMMAND
       ${GCOVR} --root . --gcov-executable ${GCOV_EXECUTABLE}
-      --gcov-ignore-errors=source_not_found --filter src/ --html-details
-      build/coverage/index.html --print-summary
+      --gcov-ignore-errors=source_not_found --filter src/ --exclude
+      src/pmp/viewers --html-details build/coverage/index.html --print-summary
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endif()
 
