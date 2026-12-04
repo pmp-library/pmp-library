@@ -82,24 +82,24 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug"
    AND NOT WIN32)
   enable_testing()
 
-  # set compiler flags
-  set(CMAKE_CXX_FLAGS "-g -O0 --coverage")
-
   # find required tools
-  find_program(LCOV lcov REQUIRED)
-  find_program(GENHTML genhtml REQUIRED)
+  find_program(GCOVR gcovr REQUIRED)
+
+  if(APPLE)
+    set(GCOV_EXECUTABLE "xcrun llvm-cov gcov")
+  else()
+    set(GCOV_EXECUTABLE "gcov")
+  endif()
 
   # add coverage target
   add_custom_target(
     coverage
     # gather data
     COMMAND
-      ${LCOV} --directory . --capture --exclude '*/external/*' --exclude
-      '*/tests/*' --exclude '/usr/*' --exclude '/Applications/*' --exclude
-      'v1/*' --output-file coverage.info --ignore-errors unused
-    # generate report
-    COMMAND ${GENHTML} --demangle-cpp -o coverage coverage.info
-    WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+      ${GCOVR} --root . --gcov-executable ${GCOV_EXECUTABLE}
+      --gcov-ignore-errors=source_not_found --filter src/ --html-details
+      build/coverage/index.html --print-summary
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)

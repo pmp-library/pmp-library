@@ -93,27 +93,31 @@ cd tests
 ## Code Coverage
 
 We track the overall code coverage rate of our unit tests using
-[gcov](https://gcc.gnu.org/onlinedocs/gcc/Gcov.html), which is part of
-[GCC](https://gcc.gnu.org/). Generating the coverage report also requires the
-[lcov](http://ltp.sourceforge.net/coverage/lcov.php) package to be installed.
+[gcovr](https://gcovr.com) together with the compiler's built-in coverage
+instrumentation ([gcov](https://gnu.org) for [GCC](https://gnu.org), or
+`llvm-cov` for Clang/Apple Clang). Make sure `gcovr` is installed on your system
+(e.g., via `pipx install gcovr` or your system package manager).
 
-To check the code coverage locally run cmake in `Debug` mode with the
-`ENABLE_COVERAGE` flag set to `true`:
-
-```sh
-cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=true ..
-```
-
-Rebuild and run the `coverage` target:
+To check code coverage locally, configure and build the project using the
+`coverage` CMake preset from the repository root:
 
 ```sh
-make -j test && make coverage
+cmake --preset coverage
+cmake --build --preset coverage
 ```
 
-This will run the test suite and collect the coverage data. A HTML report of the
-results will be generated to `coverage/index.html`. We generally try to maintain
-a high coverage rate of above 90%. Any code that you would like to contribute
-should not decrease the coverage rate.
+Change into the coverage build directory, run the test suite, and build the
+`coverage` target:
+
+```sh
+cd build/coverage
+ctest --output-on-failure && make coverage
+```
+
+This will run the tests and generate an HTML coverage report at
+`build/coverage/coverage/index.html`. We generally try to maintain a high
+coverage rate of above 90%. Any code that you would like to contribute should
+not decrease the coverage rate.
 
 ## Static Analysis
 

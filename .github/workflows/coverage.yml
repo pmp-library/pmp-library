@@ -28,33 +28,21 @@ jobs:
 
       - name: Install dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get install -o Acquire::Retries=3 xorg-dev libglfw3-dev libglu1-mesa-dev lcov libxkbcommon-dev
+        run: sudo apt-get install -o Acquire::Retries=3 xorg-dev libglfw3-dev libglu1-mesa-dev lcov libxkbcommon-dev gcovr
 
-      - name: Create build directory
-        run: cmake -E make_directory ${{runner.workspace}}/build
+      - name: Configure, Build, and Test
+        run: |
+          cmake --preset coverage
+          cmake --build --preset coverage -j\$(nproc)
+          ctest --preset coverage
 
-      - name: Configure CMake
-        shell: bash
-        working-directory: ${{runner.workspace}}/build
-        run: cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DPMP_BUILD_TESTS=ON -DENABLE_COVERAGE=true
-
-      - name: Build
-        working-directory: ${{runner.workspace}}/build
-        shell: bash
-        run: cmake --build . --config $BUILD_TYPE --parallel
-
-      - name: Test
-        working-directory: ${{runner.workspace}}/build
-        shell: bash
-        run: ctest -C $BUILD_TYPE
-
-      - name: Coverage
-        working-directory: ${{runner.workspace}}/build
-        shell: bash
-        run: make coverage
-
-      - name: Coveralls
-        uses: coverallsapp/github-action@master
-        with:
-          path-to-lcov: ${{runner.workspace}}/build/coverage.info
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Generate Coverage Summary
+        run: |
+          echo "## Code Coverage" >> \$GITHUB_STEP_SUMMARY
+          echo '```text' >> \$GITHUB_STEP_SUMMARY
+          gcovr --root . \
+            --filter src/ \
+            --txt-metric branch \
+            --print-summary \
+            build/coverage | tee -a \$GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
