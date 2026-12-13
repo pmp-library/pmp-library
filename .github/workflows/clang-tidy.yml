@@ -33,9 +33,9 @@ jobs:
           chmod +x llvm.sh
           sudo ./llvm.sh 21
           sudo apt-get install -y clang-tidy-21 libomp-21-dev
-          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-21 100 \
-            --slave /usr/bin/clang++ clang++ /usr/bin/clang++-21 \
-            --slave /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-21
+          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-21 100
+          sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-21 100
+          sudo update-alternatives --install /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-21 100
 
       - name: Configure, Build, and Test
         run: |
