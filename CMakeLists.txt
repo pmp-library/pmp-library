@@ -15,8 +15,6 @@ option(PMP_BUILD_POLYGONAL "Build Polygonal" OFF)
 option(PMP_INSTALL "Install the PMP library and headers" ON)
 option(PMP_STRICT_COMPILATION "Treat compiler warnings as errors" ON)
 option(PMP_BUILD_REGRESSIONS "Build the PMP regression test programs" OFF)
-option(PMP_ENABLE_SANITIZERS "Enable Address and Undefined Behavior Sanitizers"
-       OFF)
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
 
 # set output paths
@@ -102,20 +100,6 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug"
       --gcov-ignore-errors=source_not_found --filter src/ --exclude
       src/pmp/viewers --html-details build/coverage/index.html --print-summary
     WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
-endif()
-
-# Create an interface library for sanitizer flags
-add_library(pmp_sanitizer_flags INTERFACE)
-
-if(PMP_ENABLE_SANITIZERS)
-  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
-    target_compile_options(
-      pmp_sanitizer_flags
-      INTERFACE -fsanitize=address,undefined -fno-sanitize-recover=all
-                -fno-omit-frame-pointer -g)
-    target_link_options(pmp_sanitizer_flags INTERFACE
-                        -fsanitize=address,undefined)
-  endif()
 endif()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)

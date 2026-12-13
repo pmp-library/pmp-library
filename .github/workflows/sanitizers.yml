@@ -12,11 +12,8 @@ on:
       - ".github/workflows/docs.yml"
       - "/*.md"
 
-env:
-  BUILD_TYPE: Debug
-
 jobs:
-  coverage:
+  sanitizers:
     runs-on: ubuntu-latest
 
     steps:
@@ -28,10 +25,10 @@ jobs:
 
       - name: Install dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get install -o Acquire::Retries=3 xorg-dev libglfw3-dev libglu1-mesa-dev lcov libxkbcommon-dev gcovr
+        run: sudo apt-get install -o Acquire::Retries=3 xorg-dev libglfw3-dev libglu1-mesa-dev libxkbcommon-dev
 
       - name: Configure, Build, and Test
         run: |
-          cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DPMP_ENABLE_SANITIZERS
-          cmake --build . --config $BUILD_TYPE --parallel
-          ctest -C $BUILD_TYPE
+          cmake --preset sanitizers
+          cmake --build --preset sanitizers --parallel
+          ctest --preset sanitizers
