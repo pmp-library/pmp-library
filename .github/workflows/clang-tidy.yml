@@ -27,6 +27,16 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -o Acquire::Retries=3 xorg-dev libglfw3-dev libglu1-mesa-dev libxkbcommon-dev libomp-dev
 
+      - name: Install LLVM 21
+        run: |
+          wget -qO llvm.sh https://apt.llvm.org/llvm.sh
+          chmod +x llvm.sh
+          sudo ./llvm.sh 21
+          sudo apt-get install -y clang-tidy-21 libomp-21-dev
+          sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-21 100 \
+            --slave /usr/bin/clang++ clang++ /usr/bin/clang++-21 \
+            --slave /usr/bin/clang-tidy clang-tidy /usr/bin/clang-tidy-21
+
       - name: Configure, Build, and Test
         run: |
           cmake --preset clang-tidy
