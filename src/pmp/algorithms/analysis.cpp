@@ -76,9 +76,11 @@ std::vector<std::pair<Vertex, Vertex>> find_duplicate_vertices(
 
     using Cell = std::tuple<int, int, int>;
 
-    const auto hasher = [](const Cell& c) {
+    const auto hasher = [](const Cell& c) -> size_t {
         const auto& [x, y, z] = c;
-        return ((x * 73856093) ^ (y * 19349663) ^ (z * 83492791));
+        return (static_cast<size_t>(x) * 73856093u) ^
+               (static_cast<size_t>(y) * 19349663u) ^
+               (static_cast<size_t>(z) * 83492791u);
     };
 
     const auto cell_of = [&](const Point& p) -> Cell {

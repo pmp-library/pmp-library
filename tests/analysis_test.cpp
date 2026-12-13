@@ -238,3 +238,16 @@ TEST(AnalysisTest, find_duplicate_vertices_negative_coordinates)
     ASSERT_EQ(duplicates.size(), size_t(1));
     EXPECT_EQ(duplicates[0], std::make_pair(v0, v1));
 }
+
+TEST(AnalysisTest, find_duplicate_vertices_large_grid_coordinates)
+{
+    SurfaceMesh mesh;
+    const Scalar eps = 1e-6;
+
+    // With eps = 1e-6, x = 0.999999 maps to grid cell floor(x / eps) = 999999
+    mesh.add_vertex(Point(0.999999, 0, 0));
+
+    const auto duplicates = find_duplicate_vertices(mesh, eps);
+
+    EXPECT_TRUE(duplicates.empty());
+}
