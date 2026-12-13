@@ -16,7 +16,7 @@ option(PMP_INSTALL "Install the PMP library and headers" ON)
 option(PMP_STRICT_COMPILATION "Treat compiler warnings as errors" ON)
 option(PMP_BUILD_REGRESSIONS "Build the PMP regression test programs" OFF)
 option(PMP_ENABLE_SANITIZERS "Enable Address and Undefined Behavior Sanitizers"
-       ON)
+       OFF)
 option(BUILD_SHARED_LIBS "Build using shared libraries" ON)
 
 # set output paths
