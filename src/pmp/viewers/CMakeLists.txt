@@ -28,7 +28,8 @@ else()
       stb_image_write
       imgui
       glfw
-      ${OPENGL_LIBRARIES})
+      ${OPENGL_LIBRARIES}
+      pmp_sanitizer_flags)
     if(PMP_INSTALL)
       install(TARGETS pmp_viewers DESTINATION lib)
       install(FILES ${HDRS} DESTINATION include/pmp/viewers)

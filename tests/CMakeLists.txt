@@ -38,7 +38,8 @@ endif()
 add_executable(gtest_runner ${SOURCES})
 
 if(UNIX OR APPLE)
-  target_link_libraries(gtest_runner pmp googletest pthread)
+  target_link_libraries(gtest_runner PRIVATE pmp googletest pthread
+                                             pmp_sanitizer_flags)
 elseif(WIN32)
   target_link_libraries(gtest_runner pmp googletest)
 endif()
