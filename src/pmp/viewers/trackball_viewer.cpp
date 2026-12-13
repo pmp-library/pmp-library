@@ -11,7 +11,9 @@ namespace pmp {
 
 TrackballViewer::TrackballViewer(const char* title, int width, int height,
                                  bool showgui)
-    : Window(title, width, height, showgui)
+    : Window(title, width, height, showgui),
+      prev_point_ok_(false),
+      prev_pinch_distance_(-1)
 {
     // define basic draw modes
     add_draw_mode("Wireframe");
