@@ -13,6 +13,7 @@ set(GOOGLE_TEST_SOURCES
     ${PROJECT_SOURCE_DIR}/${GOOGLE_TEST_ROOT}/src/gtest_main.cc)
 
 add_library(googletest STATIC ${GOOGLE_TEST_SOURCES})
+set_property(TARGET googletest PROPERTY CXX_CLANG_TIDY "")
 target_compile_features(googletest PUBLIC cxx_std_14)
 
 # silence warnings, see google/googletest#4762

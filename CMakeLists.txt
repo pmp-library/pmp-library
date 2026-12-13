@@ -24,6 +24,9 @@ set(EXECUTABLE_OUTPUT_PATH ${PROJECT_BINARY_DIR})
 
 set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
+set(_pmp_clang_tidy "${CMAKE_CXX_CLANG_TIDY}")
+set(CMAKE_CXX_CLANG_TIDY "")
+
 if(PMP_BUILD_VIEWERS)
   set(GLFW_SOURCE_DIR_INTERNAL "external/glfw-3.5.1")
   set(GLAD_SOURCE_DIR "external/glad-2.0.8")
@@ -73,6 +76,9 @@ endif()
 find_package(Eigen3 5.0.1 REQUIRED)
 
 add_subdirectory(external/predicates)
+
+set(CMAKE_CXX_CLANG_TIDY "${_pmp_clang_tidy}")
+unset(_pmp_clang_tidy)
 
 include_directories(${PROJECT_SOURCE_DIR}/src/)
 
