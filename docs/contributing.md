@@ -124,7 +124,8 @@ not decrease the coverage rate.
 We perform basic static analysis using [clang-tidy](https://clang.llvm.org/extra/clang-tidy/). Run `cmake` as follows to make sure all checks are passing:
 
 ```sh
-cmake -DWITH_CLANG_TIDY=ON .. && make
+cmake --preset clang-tidy
+cmake --build --preset clang-tidy --parallel
 ```
 
 All warnings are treated as errors by default.

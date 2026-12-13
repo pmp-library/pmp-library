@@ -25,6 +25,15 @@
         "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined",
         "PMP_BUILD_TESTS": "ON"
       }
+    },
+    {
+      "name": "clang-tidy",
+      "displayName": "Clang-Tidy Static Analysis",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy;--warnings-as-errors=*"
+      }
     }
   ],
   "buildPresets": [
@@ -35,6 +44,10 @@
     {
       "name": "sanitizers",
       "configurePreset": "sanitizers"
+    },
+    {
+      "name": "clang-tidy",
+      "configurePreset": "clang-tidy"
     }
   ],
   "testPresets": [
@@ -46,6 +59,11 @@
     {
       "name": "sanitizers",
       "configurePreset": "sanitizers",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "clang-tidy",
+      "configurePreset": "clang-tidy",
       "output": { "outputOnFailure": true }
     }
   ]

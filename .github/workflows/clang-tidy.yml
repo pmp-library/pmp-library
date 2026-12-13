@@ -1,0 +1,33 @@
+name: clang-tidy
+
+on:
+  push:
+    paths-ignore:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+      - "/*.md"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - ".github/workflows/docs.yml"
+      - "/*.md"
+
+jobs:
+  clang-tidy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Modify apt sources
+        if: runner.os == 'Linux'
+        run: sudo sed -i 's/azure\.//' /etc/apt/sources.list && sudo apt-get update
+
+      - name: Install dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -o Acquire::Retries=3 xorg-dev libglfw3-dev libglu1-mesa-dev libxkbcommon-dev
+
+      - name: Configure, Build, and Test
+        run: |
+          cmake --preset clang-tidy
+          cmake --build --preset clang-tidy --parallel
