@@ -36,7 +36,6 @@ void read_stl(SurfaceMesh& mesh, const std::filesystem::path& file)
     std::array<char, 100> line;
     uint32_t i, nt(0);
     vec3 p;
-    Vertex v;
     std::vector<Vertex> vertices(3);
 
     const CompareVec3 comp;

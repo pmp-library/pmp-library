@@ -107,7 +107,7 @@ std::vector<std::pair<Vertex, Vertex>> find_duplicate_vertices(
 
     for (auto v : mesh.vertices())
     {
-        int v_idx = v.idx();
+        const int v_idx = v.idx();
         const Point& p = mesh.position(v);
         const Cell& c = vertex_cells[v_idx];
 
@@ -117,9 +117,9 @@ std::vector<std::pair<Vertex, Vertex>> find_duplicate_vertices(
                 for (int dz = -1; dz <= 1; ++dz)
                 {
                     const auto& [x, y, z] = c;
-                    Cell neighbor{x + dx, y + dy, z + dz};
+                    const Cell neighbor{x + dx, y + dy, z + dz};
 
-                    size_t bucket = hasher(neighbor) % table_capacity;
+                    const size_t bucket = hasher(neighbor) % table_capacity;
                     int current_entry = hash_table[bucket];
 
                     while (current_entry != -1)
@@ -139,7 +139,7 @@ std::vector<std::pair<Vertex, Vertex>> find_duplicate_vertices(
                 }
 
         // Insert vertex into hash table.
-        size_t current_bucket = hasher(c) % table_capacity;
+        const size_t current_bucket = hasher(c) % table_capacity;
         next_node[v_idx] = hash_table[current_bucket];
         hash_table[current_bucket] = v_idx;
     }

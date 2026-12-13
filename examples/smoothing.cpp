@@ -50,7 +50,7 @@ void Viewer::process_imgui()
         static int weight = 0;
         ImGui::RadioButton("Cotan Laplace", &weight, 0);
         ImGui::RadioButton("Uniform Laplace", &weight, 1);
-        bool uniform_laplace = (weight == 1);
+        const bool uniform_laplace = (weight == 1);
 
         ImGui::Spacing();
         ImGui::Spacing();
@@ -58,7 +58,7 @@ void Viewer::process_imgui()
         static int integration = 0;
         ImGui::RadioButton("Explicit Integration", &integration, 0);
         ImGui::RadioButton("Implicit Integration", &integration, 1);
-        bool implicit = (integration == 1);
+        const bool implicit = (integration == 1);
 
         ImGui::Spacing();
         ImGui::Spacing();
@@ -101,7 +101,7 @@ void Viewer::process_imgui()
             }
             else
             {
-                Scalar dt =
+                const Scalar dt =
                     uniform_laplace ? timestep : timestep * radius_ * radius_;
                 try
                 {

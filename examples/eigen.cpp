@@ -12,15 +12,15 @@ int main()
 {
 //! [eigen-construction]
 // construct form Eigen
-Eigen::Vector3d eigen_vector(1.0, 2.0, 3.0);
-pmp::dvec3 pmp_vector(eigen_vector);
+const Eigen::Vector3d eigen_vector(1.0, 2.0, 3.0);
+const pmp::dvec3 pmp_vector(eigen_vector);
 //! [eigen-construction]
 }
 
 {
 //! [eigen-assignment]
 // assign from Eigen
-Eigen::Vector3d eigen_vector(1.0, 2.0, 3.0);
+const Eigen::Vector3d eigen_vector(1.0, 2.0, 3.0);
 pmp::dvec3 pmp_vector;
 // ...
 pmp_vector = eigen_vector;
@@ -30,7 +30,7 @@ pmp_vector = eigen_vector;
 {
 //! [eigen-cast]
 // cast to Eigen
-pmp::vec3 pmp_vector(1.0, 2.0, 3.0);
+const pmp::vec3 pmp_vector(1.0, 2.0, 3.0);
 auto eigen_vector = static_cast<Eigen::Vector3f>(pmp_vector);
 //! [eigen-cast]
 (void)eigen_vector;

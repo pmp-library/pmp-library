@@ -98,12 +98,12 @@ void Viewer::draw(const std::string& draw_mode)
         glClear(GL_DEPTH_BUFFER_BIT);
 
         // setup viewport
-        GLint size = std::min(width(), height()) / 4;
+        const GLint size = std::min(width(), height()) / 4;
         glViewport(width() - size - 1, height() - size - 1, size, size);
 
         // setup matrices
-        mat4 P = ortho_matrix(0.0f, 1.0f, 0.0f, 1.0f, -1.0f, 1.0f);
-        mat4 M = mat4::identity();
+        const mat4 P = ortho_matrix(0.0f, 1.0f, 0.0f, 1.0f, -1.0f, 1.0f);
+        const mat4 M = mat4::identity();
 
         // draw mesh once more
         renderer_.draw(P, M, "Texture Layout");

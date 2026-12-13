@@ -19,9 +19,9 @@ void usage_and_exit()
 
 int main(int argc, char** argv)
 {
-    char* input = nullptr;
-    char* texture = nullptr;
-    char* matcap = nullptr;
+    const char* input = nullptr;
+    const char* texture = nullptr;
+    const char* matcap = nullptr;
     bool gui = false;
 
     // parse command line parameters

@@ -78,10 +78,10 @@ void MeshProcessingViewer::keyboard(int key, int scancode, int action, int mods)
             Edge ee;
             for (auto e : mesh_.edges())
             {
-                Vertex v0 = mesh_.vertex(e, 0);
-                Vertex v1 = mesh_.vertex(e, 1);
-                Point p0 = mesh_.position(v0);
-                Point p1 = mesh_.position(v1);
+                const Vertex v0 = mesh_.vertex(e, 0);
+                const Vertex v1 = mesh_.vertex(e, 1);
+                const Point p0 = mesh_.position(v0);
+                const Point p1 = mesh_.position(v1);
                 l = distance(p0, p1);
                 if (l > ll && mesh_.is_removal_ok(e))
                 {
@@ -145,7 +145,7 @@ void MeshProcessingViewer::keyboard(int key, int scancode, int action, int mods)
                     break;
             }
 
-            BoundingBox bb = bounds(mesh_);
+            const BoundingBox bb = bounds(mesh_);
             set_scene((vec3)bb.center(), 0.5 * bb.size());
             set_draw_mode("Hidden Line");
             update_mesh();
@@ -213,15 +213,15 @@ void MeshProcessingViewer::process_imgui()
         ImGui::Spacing();
 
         static float timestep = 0.001;
-        float lb = 0.001;
-        float ub = 0.1;
+        const float lb = 0.001;
+        const float ub = 0.1;
         ImGui::PushItemWidth(100);
         ImGui::SliderFloat("TimeStep", &timestep, lb, ub);
         ImGui::PopItemWidth();
 
         if (ImGui::Button("Implicit Smoothing"))
         {
-            Scalar dt = timestep * radius_ * radius_;
+            const Scalar dt = timestep * radius_ * radius_;
             try
             {
                 implicit_smoothing(mesh_, dt);
@@ -413,7 +413,7 @@ void MeshProcessingViewer::mouse(int button, int action, int mods)
     {
         double x, y;
         cursor_pos(x, y);
-        Vertex v = pick_vertex(x, y);
+        const Vertex v = pick_vertex(x, y);
         if (mesh_.is_valid(v))
         {
             // setup seed
