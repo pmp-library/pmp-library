@@ -18,6 +18,7 @@ namespace pmp {
 //! -------|-------|--------|---------|--------|----------
 //! OBJ    | yes   | no     | a       | no     | no
 //! OFF    | yes   | yes    | a / b   | a      | a / b
+//! PLY    | yes   | yes    | a / b   | a / b  | no
 //! PMP    | no    | yes    | no      | no     | no
 //! STL    | yes   | yes    | no      | no     | no
 //!
@@ -34,6 +35,7 @@ void read(SurfaceMesh& mesh, const std::filesystem::path& file);
 //! -------|-------|--------|---------|--------|----------
 //! OBJ    | yes   | no     | a       | no     | no
 //! OFF    | yes   | yes    | a       | a      | a
+//! PLY    | yes   | yes    | a / b   | a / b  | no
 //! PMP    | no    | yes    | no      | no     | no
 //! STL    | yes   | yes    | no      | no     | no
 //!

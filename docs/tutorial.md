@@ -191,8 +191,7 @@ When elements are removed from the mesh due to topological changes, the member f
 
 All I/O operations are handled by the pmp::read() and pmp::write() functions. They take a mesh, a file path, and optional pmp::IOFlags as an argument.
 
-We currently support reading and writing several standard file formats: OFF, OBJ, STL. See the reference documentation for the pmp::read() and pmp::write()
-functions for details on which format supports reading / writing which type of data.
+We currently support reading and writing several standard file formats: OFF, OBJ, STL, PLY. See the reference documentation for the pmp::read() and pmp::write() functions for details on which format supports reading / writing which type of data.
 
 A simple example reading and writing a mesh is shown below.
 

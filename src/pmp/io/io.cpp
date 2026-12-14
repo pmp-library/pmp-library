@@ -9,8 +9,10 @@
 #include "pmp/io/read_off.h"
 #include "pmp/io/read_pmp.h"
 #include "pmp/io/read_stl.h"
+#include "pmp/io/read_ply.h"
 #include "pmp/io/write_obj.h"
 #include "pmp/io/write_off.h"
+#include "pmp/io/write_ply.h"
 #include "pmp/io/write_pmp.h"
 #include "pmp/io/write_stl.h"
 
@@ -33,6 +35,8 @@ void read(SurfaceMesh& mesh, const std::filesystem::path& file)
         read_pmp(mesh, file);
     else if (ext == ".stl")
         read_stl(mesh, file);
+    else if (ext == ".ply")
+        read_ply(file, mesh);
     else
         throw IOException("Could not find reader for " + file.string());
 }
@@ -52,6 +56,8 @@ void write(const SurfaceMesh& mesh, const std::filesystem::path& file,
         write_pmp(mesh, file, flags);
     else if (ext == ".stl")
         write_stl(mesh, file, flags);
+    else if (ext == ".ply")
+        write_ply(mesh, file, flags);
     else
         throw IOException("Could not find writer for " + file.string());
 }
