@@ -183,7 +183,7 @@ TEST_F(IOTest, ply_io_vertex_attributes)
 
         write(mesh, filename, flags);
 
-        std::ifstream in(filename, std::ios::binary);
+        std::ifstream in(filename);
         std::string header;
         std::getline(in, header);
         EXPECT_EQ(header, "ply");
