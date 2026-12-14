@@ -15,6 +15,21 @@
 
 namespace pmp {
 
+namespace {
+
+// WebGL2/OpenGL ES 3 only provide glDepthRangef,
+// OpenGL 3.3 core only provides glDepthRange.
+void depth_range(float near_val, float far_val)
+{
+#ifdef __EMSCRIPTEN__
+    glDepthRangef(near_val, far_val);
+#else
+    glDepthRange(near_val, far_val);
+#endif
+}
+
+} // namespace
+
 Renderer::Renderer(const SurfaceMesh& mesh) : mesh_(mesh)
 {
     // initialize GL buffers to zero
@@ -680,12 +695,12 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
         if (mesh_.n_faces())
         {
             // draw faces
-            glDepthRange(0.01, 1.0);
+            depth_range(0.01f, 1.0f);
             glDrawArrays(GL_TRIANGLES, 0, n_vertices_);
             glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
 
             // overlay edges
-            glDepthRange(0.0, 1.0);
+            depth_range(0.0f, 1.0f);
             glDepthFunc(GL_LEQUAL);
             phong_shader_.set_uniform("front_color", vec3(0.1, 0.1, 0.1));
             phong_shader_.set_uniform("back_color", vec3(0.1, 0.1, 0.1));
@@ -744,11 +759,11 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
             // draw faces
             phong_shader_.set_uniform("front_color", vec3(0.8, 0.8, 0.8));
             phong_shader_.set_uniform("back_color", vec3(0.9, 0.0, 0.0));
-            glDepthRange(0.01, 1.0);
+            depth_range(0.01f, 1.0f);
             glDrawArrays(GL_TRIANGLES, 0, n_vertices_);
 
             // overlay edges
-            glDepthRange(0.0, 1.0);
+            depth_range(0.0f, 1.0f);
             glDepthFunc(GL_LEQUAL);
             phong_shader_.set_uniform("front_color", vec3(0.1, 0.1, 0.1));
             phong_shader_.set_uniform("back_color", vec3(0.1, 0.1, 0.1));
@@ -765,7 +780,7 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
         phong_shader_.set_uniform("back_color", vec3(0, 1, 0));
         phong_shader_.set_uniform("use_vertex_color", false);
         phong_shader_.set_uniform("use_lighting", false);
-        glDepthRange(0.0, 1.0);
+        depth_range(0.0f, 1.0f);
         glDepthFunc(GL_LEQUAL);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, feature_buffer_);
         glDrawElements(GL_LINES, n_features_, GL_UNSIGNED_INT, nullptr);
@@ -785,7 +800,7 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
         phong_shader_.set_uniform("use_vertex_color", false);
         phong_shader_.set_uniform("use_texture", false);
         phong_shader_.set_uniform("front_color", vec3(0, 1, 1));
-        glDepthRange(0.0, 1.0);
+        depth_range(0.0f, 1.0f);
         glDepthFunc(GL_LEQUAL);
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, selection_buffer_);
         glDrawElements(GL_POINTS, n_selected_, GL_UNSIGNED_INT, NULL);
