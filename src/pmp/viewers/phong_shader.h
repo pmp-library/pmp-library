@@ -1,6 +1,10 @@
 // Copyright 2011-2020 the Polygon Mesh Processing Library developers.
 // SPDX-License-Identifier: MIT
 
+#pragma once
+
+#include "pmp/viewers/lighting.h"
+
 // clang-format off
 
 static const char* phong_vshader =
@@ -47,15 +51,15 @@ static const char* phong_fshader =
 #endif
 R"glsl(
 precision mediump float;
-
+)glsl" PMP_LIGHTING_GLSL R"glsl(
 in vec3  v2f_normal;
 in vec2  v2f_tex;
 in vec3  v2f_view;
 in vec3  v2f_color;
 
 // All input colors (uniforms, vertex colors, texels) are sRGB-encoded.
-// They are converted to linear space, lighting is computed in linear space,
-// and the result is converted back to sRGB for display.
+// They are converted to linear space, lighting is computed in linear space
+// (see PMP_LIGHTING_GLSL), and the result is converted back to sRGB for display.
 
 uniform bool   use_lighting;
 uniform bool   use_texture;
@@ -64,42 +68,11 @@ uniform bool   use_vertex_color;
 uniform bool   use_round_points;
 uniform vec3   front_color;
 uniform vec3   back_color;
-uniform float  ambient;
-uniform float  diffuse;
-uniform float  specular;
-uniform float  shininess;
 uniform float  alpha;
-uniform vec3   key_light_direction;   // directional key light (view space)
-uniform float  key_light_intensity;
-uniform vec3   fill_light_direction;  // soft hemisphere fill light (view space)
-uniform float  fill_light_intensity;
 
 uniform sampler2D mytexture;
 
 out vec4 f_color;
-
-vec3 srgb_to_linear(vec3 c)
-{
-    return pow(clamp(c, 0.0, 1.0), vec3(2.2));
-}
-
-vec3 linear_to_srgb(vec3 c)
-{
-    return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
-}
-
-// Lambertian diffuse plus energy-normalized Blinn-Phong specular
-// for a directional light L. The normalization (n+8)/8 keeps the
-// reflected energy constant when the shininess n changes.
-vec3 blinn_phong(vec3 N, vec3 V, vec3 L, vec3 color)
-{
-    float NL = dot(N, L);
-    if (NL <= 0.0) return vec3(0.0);
-    vec3  H  = normalize(L + V);
-    float NH = max(dot(N, H), 0.0);
-    float normalization = (shininess + 8.0) / 8.0;
-    return NL * (diffuse * color + vec3(specular * normalization * pow(NH, shininess)));
-}
 
 void main()
 {
@@ -113,27 +86,13 @@ void main()
         color *= linearize_texture ? srgb_to_linear(texel) : texel;
     }
 
-    vec3 rgb;
+    vec3 rgb = color;
 
     if (use_lighting)
     {
         vec3 V = normalize(v2f_view);
         vec3 N = gl_FrontFacing ? normalize(v2f_normal) : -normalize(v2f_normal);
-
-        // fill light with hemisphere falloff, fading from full intensity for
-        // normals facing the fill direction to zero for normals facing away
-        // from it; scaled by the ambient coefficient
-        float fill = 0.5 + 0.5 * dot(N, normalize(fill_light_direction));
-        rgb  = ambient * fill_light_intensity * fill * color;
-
-        // key light: diffuse and specular
-        rgb += key_light_intensity * blinn_phong(N, V, normalize(key_light_direction), color);
-    }
-
-    // do not use lighting
-    else
-    {
-        rgb = color;
+        rgb = pmp_lighting(N, V, color);
     }
 
     rgb = linear_to_srgb(rgb);

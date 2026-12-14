@@ -54,12 +54,8 @@ Renderer::Renderer(const SurfaceMesh& mesh) : mesh_(mesh)
     // material parameters
     front_color_ = vec3(0.7, 0.7, 0.7);
     back_color_ = vec3(0.5, 0.0, 0.0);
-    // soft, front-lit look based on the basic_1 matcap, with a bit more contrast
-    ambient_ = 1.0;
-    diffuse_ = 0.86;
-    specular_ = 0.18;
-    shininess_ = 12.0;
     alpha_ = 1.0;
+    // lights and ambient/diffuse/specular/shininess: defaults of Lighting
     srgb_texture_ = false;
     use_colors_ = true;
     crease_angle_ = 180.0;
@@ -661,18 +657,9 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
     phong_shader_.set_uniform("modelview_matrix", mv_matrix);
     phong_shader_.set_uniform("normal_matrix", n_matrix);
     phong_shader_.set_uniform("point_size", (float)point_size_);
-    // directional key light from the upper left, slightly off the view
-    // direction, plus a weak, soft fill light from roughly the view direction
-    phong_shader_.set_uniform("key_light_direction", vec3(-0.3, 0.6, 1.0));
-    phong_shader_.set_uniform("key_light_intensity", 1.2f);
-    phong_shader_.set_uniform("fill_light_direction", vec3(-0.05, 0.4, 1.0));
-    phong_shader_.set_uniform("fill_light_intensity", 0.04f);
+    set_lighting_uniforms(phong_shader_, lighting_);
     phong_shader_.set_uniform("front_color", front_color_);
     phong_shader_.set_uniform("back_color", back_color_);
-    phong_shader_.set_uniform("ambient", ambient_);
-    phong_shader_.set_uniform("diffuse", diffuse_);
-    phong_shader_.set_uniform("specular", specular_);
-    phong_shader_.set_uniform("shininess", shininess_);
     phong_shader_.set_uniform("alpha", alpha_);
     phong_shader_.set_uniform("use_lighting", true);
     phong_shader_.set_uniform("use_texture", false);

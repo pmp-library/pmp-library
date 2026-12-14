@@ -9,6 +9,7 @@
 #include "pmp/types.h"
 #include "pmp/viewers/drawable.h"
 #include "pmp/viewers/gl.h"
+#include "pmp/viewers/lighting.h"
 #include "pmp/viewers/shader.h"
 #include "pmp/mat_vec.h"
 
@@ -38,24 +39,29 @@ public:
     void set_back_color(const vec3& color) { back_color_ = color; }
 
     //! get ambient reflection coefficient
-    float ambient() const { return ambient_; }
+    float ambient() const { return lighting_.ambient; }
     //! set ambient reflection coefficient
-    void set_ambient(float a) { ambient_ = a; }
+    void set_ambient(float a) { lighting_.ambient = a; }
 
     //! get diffuse reflection coefficient
-    float diffuse() const { return diffuse_; }
+    float diffuse() const { return lighting_.diffuse; }
     //! set diffuse reflection coefficient
-    void set_diffuse(float d) { diffuse_ = d; }
+    void set_diffuse(float d) { lighting_.diffuse = d; }
 
     //! get specular reflection coefficient
-    float specular() const { return specular_; }
+    float specular() const { return lighting_.specular; }
     //! set specular reflection coefficient
-    void set_specular(float s) { specular_ = s; }
+    void set_specular(float s) { lighting_.specular = s; }
 
     //! get specular shininess coefficient
-    float shininess() const { return shininess_; }
+    float shininess() const { return lighting_.shininess; }
     //! set specular shininess coefficient
-    void set_shininess(float s) { shininess_ = s; }
+    void set_shininess(float s) { lighting_.shininess = s; }
+
+    //! get light setup and material coefficients
+    const Lighting& lighting() const { return lighting_; }
+    //! set light setup and material coefficients
+    void set_lighting(const Lighting& lighting) { lighting_ = lighting; }
 
     //! get alpha value for transparent rendering
     float alpha() const { return alpha_; }
@@ -190,9 +196,12 @@ protected:
     Shader phong_shader_;
     Shader matcap_shader_;
 
+    // light setup and material coefficients
+    Lighting lighting_;
+
     // material properties
     vec3 front_color_, back_color_;
-    float ambient_, diffuse_, specular_, shininess_, alpha_;
+    float alpha_;
     bool srgb_texture_; // texture has sRGB internal format
     bool use_colors_;
     float crease_angle_;
