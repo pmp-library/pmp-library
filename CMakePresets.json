@@ -2,6 +2,23 @@
   "version": 6,
   "configurePresets": [
     {
+      "name": "debug",
+      "displayName": "Debug",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PMP_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Release",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
       "name": "coverage",
       "displayName": "Cross-Platform Coverage",
       "binaryDir": "${sourceDir}/build/coverage",
@@ -40,6 +57,14 @@
   ],
   "buildPresets": [
     {
+      "name": "debug",
+      "configurePreset": "debug"
+    },
+    {
+      "name": "release",
+      "configurePreset": "release"
+    },
+    {
       "name": "coverage",
       "configurePreset": "coverage"
     },
@@ -53,6 +78,11 @@
     }
   ],
   "testPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug",
+      "output": { "outputOnFailure": true }
+    },
     {
       "name": "coverage",
       "configurePreset": "coverage",
