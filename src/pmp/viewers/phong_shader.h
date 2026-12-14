@@ -69,10 +69,10 @@ uniform float  diffuse;
 uniform float  specular;
 uniform float  shininess;
 uniform float  alpha;
-uniform vec3   light_direction;  // directional key light (view space)
-uniform float  light_intensity;
-uniform vec3   sky_direction;    // hemisphere ambient light (view space)
-uniform float  sky_intensity;
+uniform vec3   key_light_direction;   // directional key light (view space)
+uniform float  key_light_intensity;
+uniform vec3   fill_light_direction;  // soft hemisphere fill light (view space)
+uniform float  fill_light_intensity;
 
 uniform sampler2D mytexture;
 
@@ -120,11 +120,14 @@ void main()
         vec3 V = normalize(v2f_view);
         vec3 N = gl_FrontFacing ? normalize(v2f_normal) : -normalize(v2f_normal);
 
-        // hemisphere ambient light, fading from full intensity for normals
-        // facing the sky direction to zero for normals facing away from it
-        float sky = 0.5 + 0.5 * dot(N, normalize(sky_direction));
-        rgb  = ambient * sky_intensity * sky * color;
-        rgb += light_intensity * blinn_phong(N, V, normalize(light_direction), color);
+        // fill light with hemisphere falloff, fading from full intensity for
+        // normals facing the fill direction to zero for normals facing away
+        // from it; scaled by the ambient coefficient
+        float fill = 0.5 + 0.5 * dot(N, normalize(fill_light_direction));
+        rgb  = ambient * fill_light_intensity * fill * color;
+
+        // key light: diffuse and specular
+        rgb += key_light_intensity * blinn_phong(N, V, normalize(key_light_direction), color);
     }
 
     // do not use lighting

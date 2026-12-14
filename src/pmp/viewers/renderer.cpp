@@ -662,11 +662,11 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
     phong_shader_.set_uniform("normal_matrix", n_matrix);
     phong_shader_.set_uniform("point_size", (float)point_size_);
     // directional key light from the upper left, slightly off the view
-    // direction, plus a weak hemisphere ambient fill from above
-    phong_shader_.set_uniform("light_direction", vec3(-0.3, 0.6, 1.0));
-    phong_shader_.set_uniform("light_intensity", 1.2f);
-    phong_shader_.set_uniform("sky_direction", vec3(-0.05, 0.4, 1.0));
-    phong_shader_.set_uniform("sky_intensity", 0.04f);
+    // direction, plus a weak, soft fill light from roughly the view direction
+    phong_shader_.set_uniform("key_light_direction", vec3(-0.3, 0.6, 1.0));
+    phong_shader_.set_uniform("key_light_intensity", 1.2f);
+    phong_shader_.set_uniform("fill_light_direction", vec3(-0.05, 0.4, 1.0));
+    phong_shader_.set_uniform("fill_light_intensity", 0.04f);
     phong_shader_.set_uniform("front_color", front_color_);
     phong_shader_.set_uniform("back_color", back_color_);
     phong_shader_.set_uniform("ambient", ambient_);
