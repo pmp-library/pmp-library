@@ -52,12 +52,12 @@ Renderer::Renderer(const SurfaceMesh& mesh) : mesh_(mesh)
     has_vertex_colors_ = false;
 
     // material parameters
-    front_color_ = vec3(0.6, 0.6, 0.6);
+    front_color_ = vec3(0.7, 0.7, 0.7);
     back_color_ = vec3(0.5, 0.0, 0.0);
-    ambient_ = 0.1;
+    ambient_ = 1.0;
     diffuse_ = 0.8;
-    specular_ = 0.6;
-    shininess_ = 100.0;
+    specular_ = 0.05;
+    shininess_ = 80.0;
     alpha_ = 1.0;
     srgb_texture_ = false;
     use_colors_ = true;
@@ -660,8 +660,12 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
     phong_shader_.set_uniform("modelview_matrix", mv_matrix);
     phong_shader_.set_uniform("normal_matrix", n_matrix);
     phong_shader_.set_uniform("point_size", (float)point_size_);
-    phong_shader_.set_uniform("light1", vec3(1.0, 1.0, 1.0));
-    phong_shader_.set_uniform("light2", vec3(-1.0, 1.0, 1.0));
+    // directional key light from the upper right plus hemisphere ambient
+    // light from the upper left, which provides soft, shape-revealing fill
+    phong_shader_.set_uniform("light_direction", vec3(1.0, 1.0, 0.7));
+    phong_shader_.set_uniform("light_intensity", 2.0f);
+    phong_shader_.set_uniform("sky_direction", vec3(-1.0, 1.0, 0.5));
+    phong_shader_.set_uniform("sky_intensity", 0.3f);
     phong_shader_.set_uniform("front_color", front_color_);
     phong_shader_.set_uniform("back_color", back_color_);
     phong_shader_.set_uniform("ambient", ambient_);

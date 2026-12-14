@@ -69,8 +69,10 @@ uniform float  diffuse;
 uniform float  specular;
 uniform float  shininess;
 uniform float  alpha;
-uniform vec3   light1;
-uniform vec3   light2;
+uniform vec3   light_direction;  // directional key light (view space)
+uniform float  light_intensity;
+uniform vec3   sky_direction;    // hemisphere ambient light (view space)
+uniform float  sky_intensity;
 
 uniform sampler2D mytexture;
 
@@ -84,6 +86,19 @@ vec3 srgb_to_linear(vec3 c)
 vec3 linear_to_srgb(vec3 c)
 {
     return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+}
+
+// Lambertian diffuse plus energy-normalized Blinn-Phong specular
+// for a directional light L. The normalization (n+8)/8 keeps the
+// reflected energy constant when the shininess n changes.
+vec3 blinn_phong(vec3 N, vec3 V, vec3 L, vec3 color)
+{
+    float NL = dot(N, L);
+    if (NL <= 0.0) return vec3(0.0);
+    vec3  H  = normalize(L + V);
+    float NH = max(dot(N, H), 0.0);
+    float normalization = (shininess + 8.0) / 8.0;
+    return NL * (diffuse * color + vec3(specular * normalization * pow(NH, shininess)));
 }
 
 void main()
@@ -102,38 +117,14 @@ void main()
 
     if (use_lighting)
     {
-        vec3 L1 = normalize(light1);
-        vec3 L2 = normalize(light2);
-        vec3 V  = normalize(v2f_view);
-        vec3 N  = gl_FrontFacing ? normalize(v2f_normal) : -normalize(v2f_normal);
-        vec3 R;
-        float NL, RV;
+        vec3 V = normalize(v2f_view);
+        vec3 N = gl_FrontFacing ? normalize(v2f_normal) : -normalize(v2f_normal);
 
-        rgb = ambient * 0.1 * color;
-
-        NL = dot(N, L1);
-        if (NL > 0.0)
-        {
-            rgb += diffuse * NL * color;
-            R  = normalize(-reflect(L1, N));
-            RV = dot(R, V);
-            if (RV > 0.0)
-            {
-                rgb += vec3( specular * pow(RV, shininess) );
-            }
-        }
-
-        NL = dot(N, L2);
-        if (NL > 0.0)
-        {
-            rgb += diffuse * NL * color;
-            R  = normalize(-reflect(L2, N));
-            RV = dot(R, V);
-            if (RV > 0.0)
-            {
-                rgb += vec3( specular * pow(RV, shininess) );
-            }
-        }
+        // hemisphere ambient light, fading from full intensity for normals
+        // facing the sky direction to zero for normals facing away from it
+        float sky = 0.5 + 0.5 * dot(N, normalize(sky_direction));
+        rgb  = ambient * sky_intensity * sky * color;
+        rgb += light_intensity * blinn_phong(N, V, normalize(light_direction), color);
     }
 
     // do not use lighting
