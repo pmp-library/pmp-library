@@ -288,6 +288,7 @@ void Window::color_mode(ColorMode c)
     colors[ImGuiCol_TabHovered] = bg_active;
     colors[ImGuiCol_TabDimmed] = bg_active;
     colors[ImGuiCol_TabDimmedSelected] = bg_active;
+    colors[ImGuiCol_TableHeaderBg] = bg_light;
 #endif
 }
 
@@ -359,28 +360,29 @@ void Window::draw_help_dialog()
     if (ImGui::BeginPopupModal("Key Bindings", nullptr,
                                ImGuiWindowFlags_AlwaysAutoResize))
     {
-        ImGui::Columns(2, "help items");
-        ImGui::SetColumnWidth(0, 100 * imgui_scale_);
-        ImGui::SetColumnWidth(1, 200 * imgui_scale_);
-        ImGui::Separator();
-        ImGui::Text("Key");
-        ImGui::NextColumn();
-        ImGui::Text("Description");
-        ImGui::NextColumn();
-        ImGui::Separator();
-
-        for (const auto& [key, description] : help_items_)
+        // table with columns sized to their content
+        const ImGuiTableFlags flags = ImGuiTableFlags_SizingFixedFit;
+        if (ImGui::BeginTable("help items", 2, flags))
         {
-            ImGui::Text("%s", key.c_str());
-            ImGui::NextColumn();
-            ImGui::Text("%s", description.c_str());
-            ImGui::NextColumn();
+            ImGui::TableSetupColumn("Key");
+            ImGui::TableSetupColumn("Description");
+            ImGui::TableHeadersRow();
+
+            for (const auto& [key, description] : help_items_)
+            {
+                ImGui::TableNextRow();
+                ImGui::TableNextColumn();
+                ImGui::TextUnformatted(key.c_str());
+                ImGui::TableNextColumn();
+                ImGui::TextUnformatted(description.c_str());
+            }
+
+            ImGui::EndTable();
         }
 
-        ImGui::Columns(1);
-        ImGui::Separator();
-
-        if (ImGui::Button("OK", ImVec2(300 * imgui_scale_, 0)))
+        // OK button as wide as the table
+        const float width = ImGui::GetItemRectSize().x;
+        if (ImGui::Button("OK", ImVec2(width, 0)))
         {
             show_help_ = false;
             ImGui::CloseCurrentPopup();
