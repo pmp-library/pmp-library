@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <locale>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -58,6 +59,12 @@ bool is_scalar_type(const std::string& type)
 
 bool parse_real(const std::string& token, double& value)
 {
+#ifdef __EMSCRIPTEN__
+    std::istringstream input(token);
+    input.imbue(std::locale::classic());
+    input >> std::noskipws >> value;
+    return !input.fail() && input.eof();
+#else
     const char* first = token.data();
     const char* last = first + token.size();
     if (first != last && *first == '+')
@@ -71,6 +78,7 @@ bool parse_real(const std::string& token, double& value)
         std::from_chars(first, last, value, std::chars_format::general);
 
     return error == std::errc{} && end == last;
+#endif
 }
 
 bool parse_integer(const std::string& token, int64_t& value)
