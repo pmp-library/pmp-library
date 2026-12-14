@@ -44,7 +44,7 @@ Renderer::Renderer(const SurfaceMesh& mesh) : mesh_(mesh)
     specular_ = 0.6;
     shininess_ = 100.0;
     alpha_ = 1.0;
-    use_srgb_ = false;
+    srgb_texture_ = false;
     use_colors_ = true;
     crease_angle_ = 180.0;
     point_size_ = 5;
@@ -76,7 +76,7 @@ void Renderer::load_texture(const std::filesystem::path& filename, GLint format,
          min_filter == GL_NEAREST_MIPMAP_LINEAR ||
          min_filter == GL_LINEAR_MIPMAP_NEAREST ||
          min_filter == GL_LINEAR_MIPMAP_LINEAR) &&
-        (format == GL_SRGB8))
+        (format == GL_SRGB8 || format == GL_SRGB8_ALPHA8))
         min_filter = GL_LINEAR;
 #endif
 
@@ -135,8 +135,8 @@ void Renderer::load_texture(const std::filesystem::path& filename, GLint format,
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap);
 
-    // use SRGB rendering?
-    use_srgb_ = (format == GL_SRGB8);
+    // sRGB textures are linearized by the hardware, other ones by the shader
+    srgb_texture_ = (format == GL_SRGB8 || format == GL_SRGB8_ALPHA8);
 
     // free memory
     stbi_image_free(img);
@@ -167,7 +167,7 @@ void Renderer::use_cold_warm_texture()
         // setup new texture
         glGenTextures(1, &texture_);
         glBindTexture(GL_TEXTURE_2D, texture_);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 256, 1, 0, GL_RGB,
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, 256, 1, 0, GL_RGB,
                      GL_UNSIGNED_BYTE, cold_warm_texture.data());
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -175,7 +175,7 @@ void Renderer::use_cold_warm_texture()
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-        use_srgb_ = false;
+        srgb_texture_ = true;
         texture_mode_ = TextureMode::ColdWarm;
     }
 }
@@ -213,7 +213,7 @@ void Renderer::use_checkerboard_texture()
         // generate texture
         glGenTextures(1, &texture_);
         glBindTexture(GL_TEXTURE_2D, texture_);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, res, res, 0, GL_RGB,
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, res, res, 0, GL_RGB,
                      GL_UNSIGNED_BYTE, tex);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -224,7 +224,7 @@ void Renderer::use_checkerboard_texture()
         // clean up
         delete[] tex;
 
-        use_srgb_ = false;
+        srgb_texture_ = true;
         texture_mode_ = TextureMode::Checkerboard;
     }
 }
@@ -656,7 +656,7 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
     phong_shader_.set_uniform("alpha", alpha_);
     phong_shader_.set_uniform("use_lighting", true);
     phong_shader_.set_uniform("use_texture", false);
-    phong_shader_.set_uniform("use_srgb", false);
+    phong_shader_.set_uniform("linearize_texture", false);
     phong_shader_.set_uniform("use_round_points", false);
     phong_shader_.set_uniform("show_texture_layout", false);
     phong_shader_.set_uniform("use_vertex_color",
@@ -725,7 +725,8 @@ void Renderer::draw(const mat4& projection_matrix, const mat4& modelview_matrix,
                 phong_shader_.set_uniform("back_color", vec3(0.3, 0.3, 0.3));
                 phong_shader_.set_uniform("use_texture", true);
                 phong_shader_.set_uniform("use_vertex_color", false);
-                phong_shader_.set_uniform("use_srgb", use_srgb_);
+                phong_shader_.set_uniform("linearize_texture",
+                                          !srgb_texture_);
                 glBindTexture(GL_TEXTURE_2D, texture_);
                 glDrawArrays(GL_TRIANGLES, 0, n_vertices_);
             }

@@ -193,7 +193,7 @@ protected:
     // material properties
     vec3 front_color_, back_color_;
     float ambient_, diffuse_, specular_, shininess_, alpha_;
-    bool use_srgb_;
+    bool srgb_texture_; // texture has sRGB internal format
     bool use_colors_;
     float crease_angle_;
     int point_size_;

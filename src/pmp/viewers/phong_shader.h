@@ -53,9 +53,13 @@ in vec2  v2f_tex;
 in vec3  v2f_view;
 in vec3  v2f_color;
 
+// All input colors (uniforms, vertex colors, texels) are sRGB-encoded.
+// They are converted to linear space, lighting is computed in linear space,
+// and the result is converted back to sRGB for display.
+
 uniform bool   use_lighting;
 uniform bool   use_texture;
-uniform bool   use_srgb;
+uniform bool   linearize_texture; // texture has non-sRGB internal format
 uniform bool   use_vertex_color;
 uniform bool   use_round_points;
 uniform vec3   front_color;
@@ -72,9 +76,27 @@ uniform sampler2D mytexture;
 
 out vec4 f_color;
 
+vec3 srgb_to_linear(vec3 c)
+{
+    return pow(clamp(c, 0.0, 1.0), vec3(2.2));
+}
+
+vec3 linear_to_srgb(vec3 c)
+{
+    return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
+}
+
 void main()
 {
-    vec3 color = use_vertex_color ? v2f_color : (gl_FrontFacing ? front_color : back_color);
+    vec3 color = srgb_to_linear(use_vertex_color ? v2f_color : (gl_FrontFacing ? front_color : back_color));
+
+    // texture modulates the base color, i.e., ambient and diffuse, but not specular.
+    // sRGB textures are converted to linear space by the hardware.
+    if (use_texture)
+    {
+        vec3 texel = texture(mytexture, v2f_tex).rgb;
+        color *= linearize_texture ? srgb_to_linear(texel) : texel;
+    }
 
     vec3 rgb;
 
@@ -120,8 +142,7 @@ void main()
         rgb = color;
     }
 
-    if (use_texture) rgb *= texture(mytexture, v2f_tex).xyz;
-    if (use_srgb)    rgb  = pow(clamp(rgb, 0.0, 1.0), vec3(0.45));
+    rgb = linear_to_srgb(rgb);
 
     // round points
     if (use_round_points)
