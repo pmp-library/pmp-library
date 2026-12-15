@@ -35,7 +35,7 @@ public:
         // collect face bounding boxes and centroids
         std::vector<Face> faces;
         std::vector<BoundingBox> face_boxes;
-        std::vector<vec3> centroids;
+        std::vector<Point> centroids;
         for (auto f : mesh_.faces())
         {
             BoundingBox bb;
@@ -79,7 +79,7 @@ private:
     int root_;
 
     int build(std::vector<Face>& faces, std::vector<BoundingBox>& boxes,
-              std::vector<vec3>& centroids, int begin, int end)
+              std::vector<Point>& centroids, int begin, int end)
     {
         Node node;
         // compute bounding box for this node
@@ -97,14 +97,14 @@ private:
         }
 
         // split along largest axis
-        vec3 cmin = centroids[begin], cmax = centroids[begin];
+        Point cmin = centroids[begin], cmax = centroids[begin];
         for (int i = begin + 1; i < end; ++i)
         {
             cmin = min(cmin, centroids[i]);
             cmax = max(cmax, centroids[i]);
         }
         int axis = 0;
-        vec3 diff = cmax - cmin;
+        Point diff = cmax - cmin;
         if (diff[1] > diff[0])
             axis = 1;
         if (diff[2] > diff[axis])
@@ -123,7 +123,7 @@ private:
         // reorder faces, boxes, centroids according to indices
         std::vector<Face> faces_tmp(range);
         std::vector<BoundingBox> boxes_tmp(range);
-        std::vector<vec3> centroids_tmp(range);
+        std::vector<Point> centroids_tmp(range);
         for (int i = 0; i < range; ++i)
         {
             faces_tmp[i] = faces[indices[i]];
