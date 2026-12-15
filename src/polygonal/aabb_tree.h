@@ -217,8 +217,8 @@ private:
     {
         // Möller-Trumbore triangle intersection tets
         auto moller_trumbore = [&](const dvec3& v0, const dvec3& v1,
-                                   const dvec3& v2, double tmin,
-                                   double tmax) -> std::optional<Hit> {
+                                   const dvec3& v2, double interval_min,
+                                   double interval_max) -> std::optional<Hit> {
             const double eps = 1e-12;
             dvec3 e1 = v1 - v0, e2 = v2 - v0;
             dvec3 h = cross(dvec3(dir), e2);
@@ -235,7 +235,7 @@ private:
             if (v < 0.0 || u + v > 1.0)
                 return std::nullopt;
             double t = f_inv * dot(e2, q);
-            if (t < tmin || t > tmax)
+            if (t < interval_min || t > interval_max)
                 return std::nullopt;
             return Hit{f, t};
         };
