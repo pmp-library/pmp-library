@@ -167,10 +167,10 @@
         <button id="open-file">Open File</button>
         <button id="load-example">Load Example</button>
       </div>
-      <div id="note">Supported file formats: .stl .obj .off</div>
+      <div id="note">Supported file formats: .stl .obj .off .ply</div>
       <div id="links">Read the&nbsp;<a href="/docs">docs</a></div>
     </div>
-    <input type="file" id="myfile" accept=".off,.stl,.obj" onchange="load_file()" style="display: none" />
+    <input type="file" id="myfile" accept=".off,.stl,.obj,.ply" onchange="load_file()" style="display: none" />
     <div class="emscripten" id="status">Downloading...</div>
     <div class="emscripten">
       <progress value="0" max="100" id="progress" hidden="1"></progress>

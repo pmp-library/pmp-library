@@ -41,6 +41,7 @@ private:
     void export_stl();
     void export_obj();
     void export_off();
+    void export_ply();
     void revert();
     void close();
 

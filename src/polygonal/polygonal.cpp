@@ -416,6 +416,10 @@ void Polygonal::draw_menu_bar()
                 {
                     export_off();
                 }
+                if (ImGui::MenuItem("PLY (.ply)"))
+                {
+                    export_ply();
+                }
                 ImGui::EndMenu();
             }
             ImGui::Separator();
@@ -1114,6 +1118,14 @@ void Polygonal::export_off()
     write(mesh_, "mesh.off");
 #ifdef __EMSCRIPTEN__
     download("mesh.off");
+#endif
+}
+
+void Polygonal::export_ply()
+{
+    write(mesh_, "mesh.ply");
+#ifdef __EMSCRIPTEN__
+    download("mesh.ply");
 #endif
 }
 
