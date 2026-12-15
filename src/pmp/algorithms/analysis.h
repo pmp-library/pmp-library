@@ -25,6 +25,7 @@ struct MeshAnalysis
     int n_isolated_vertices = 0;
     int n_degenerate_faces = 0;
     int n_duplicate_vertices = 0;
+    int n_self_intersections = 0;
 };
 
 //! Output operator for MeshAnalysis.

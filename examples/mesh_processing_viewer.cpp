@@ -3,6 +3,7 @@
 
 #include "mesh_processing_viewer.h"
 
+#include <pmp/algorithms/analysis.h>
 #include <pmp/algorithms/subdivision.h>
 #include <pmp/algorithms/features.h>
 #include <pmp/algorithms/decimation.h>
@@ -49,12 +50,12 @@ void MeshProcessingViewer::keyboard(int key, int scancode, int action, int mods)
 
     switch (key)
     {
-        // case GLFW_KEY_A:
-        // {
-        //     detect_features(mesh_, 25);
-        //     update_mesh();
-        //     break;
-        // }
+        case GLFW_KEY_A:
+        {
+            auto analysis = analyze(mesh_);
+            std::cout << analysis;
+            break;
+        }
         // case GLFW_KEY_D: // dualize mesh
         // {
         //     dual(mesh_);

@@ -6,6 +6,8 @@
 #include "pmp/algorithms/differential_geometry.h"
 #include "pmp/tolerances.h"
 
+#include "polygonal/aabb_tree.h"
+
 #include <queue>
 
 namespace pmp {
@@ -192,6 +194,11 @@ MeshAnalysis analyze(const SurfaceMesh& mesh)
     analysis.n_duplicate_vertices =
         std::count(duplicates.begin(), duplicates.end(), true);
 
+    // count self-intersections
+    AABBTree tree(mesh);
+    const auto intersecting_faces = tree.self_intersections();
+    analysis.n_self_intersections = intersecting_faces.size();
+
     return analysis;
 }
 
@@ -210,6 +217,7 @@ std::ostream& operator<<(std::ostream& os, const MeshAnalysis& analysis)
     os << "  isolated vertices: " << analysis.n_isolated_vertices << "\n";
     os << "  degenerate faces: " << analysis.n_degenerate_faces << "\n";
     os << "  duplicate vertices: " << analysis.n_duplicate_vertices << "\n";
+    os << "  self intersections: " << analysis.n_self_intersections << "\n";
     return os;
 }
 
