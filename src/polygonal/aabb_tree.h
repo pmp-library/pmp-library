@@ -45,7 +45,9 @@ public:
             centroids.push_back(bb.center());
             faces.push_back(f);
         }
-        root_ = build(faces, face_boxes, centroids, 0, (int)faces.size());
+        root_ = faces.empty()
+                    ? -1
+                    : build(faces, face_boxes, centroids, 0, (int)faces.size());
     }
 
     // intersect given origin and dir
@@ -60,7 +62,8 @@ public:
     std::vector<std::pair<Face, Face>> self_intersections() const
     {
         std::vector<std::pair<Face, Face>> result;
-        find_intersecting_faces(root_, root_, result);
+        if (root_ >= 0)
+            find_intersecting_faces(root_, root_, result);
         return result;
     }
 
