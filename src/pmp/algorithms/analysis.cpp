@@ -195,7 +195,7 @@ MeshAnalysis analyze(const SurfaceMesh& mesh)
         std::count(duplicates.begin(), duplicates.end(), true);
 
     // count self-intersections
-    AABBTree tree(mesh);
+    const AABBTree tree(mesh);
     const auto intersecting_faces = tree.self_intersections();
     analysis.n_self_intersections = intersecting_faces.size();
 
