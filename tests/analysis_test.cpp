@@ -251,3 +251,59 @@ TEST(AnalysisTest, find_duplicate_vertices_large_grid_coordinates)
 
     EXPECT_TRUE(duplicates.empty());
 }
+
+TEST(AnalysisTest, self_intersections_empty_mesh)
+{
+    SurfaceMesh mesh;
+
+    const auto intersecting_faces = self_intersections(mesh);
+
+    EXPECT_TRUE(intersecting_faces.empty());
+}
+
+TEST(AnalysisTest, self_intersections_no_intersections)
+{
+    SurfaceMesh mesh = tetrahedron();
+
+    const auto intersecting_faces = self_intersections(mesh);
+
+    EXPECT_TRUE(intersecting_faces.empty());
+}
+
+TEST(AnalysisTest, self_intersections_two_intersecting_faces)
+{
+    SurfaceMesh mesh;
+    auto v0 = mesh.add_vertex(Point(0, 0, 0));
+    auto v1 = mesh.add_vertex(Point(4, 0, 0));
+    auto v2 = mesh.add_vertex(Point(0, 4, 0));
+    auto v3 = mesh.add_vertex(Point(0.5, 0.5, -1));
+    auto v4 = mesh.add_vertex(Point(0.5, 0.5, 1));
+    auto v5 = mesh.add_vertex(Point(1.5, 0.5, 1));
+    mesh.add_face({v0, v1, v2});
+    mesh.add_face({v3, v4, v5});
+
+    const auto intersecting_faces = self_intersections(mesh);
+
+    ASSERT_EQ(intersecting_faces.size(), size_t(1));
+}
+
+TEST(AnalysisTest, self_intersections_multiple_intersecting_faces)
+{
+    SurfaceMesh mesh;
+    auto v0 = mesh.add_vertex(Point(0, 0, 0));
+    auto v1 = mesh.add_vertex(Point(4, 0, 0));
+    auto v2 = mesh.add_vertex(Point(0, 4, 0));
+    auto v3 = mesh.add_vertex(Point(0.5, 0.5, -1));
+    auto v4 = mesh.add_vertex(Point(0.5, 0.5, 1));
+    auto v5 = mesh.add_vertex(Point(1.5, 0.5, 1));
+    auto v6 = mesh.add_vertex(Point(2, 0.5, -1));
+    auto v7 = mesh.add_vertex(Point(2, 0.5, 1));
+    auto v8 = mesh.add_vertex(Point(3, 0.5, 1));
+    mesh.add_face({v0, v1, v2});
+    mesh.add_face({v3, v4, v5});
+    mesh.add_face({v6, v7, v8});
+
+    const auto intersecting_faces = self_intersections(mesh);
+
+    ASSERT_EQ(intersecting_faces.size(), size_t(2));
+}

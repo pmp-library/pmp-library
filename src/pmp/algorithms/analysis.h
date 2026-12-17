@@ -41,6 +41,10 @@ MeshAnalysis analyze(const SurfaceMesh& mesh);
 std::vector<std::pair<Vertex, Vertex>> find_duplicate_vertices(
     const SurfaceMesh& mesh, Scalar eps);
 
+//! Find all self-intersecting face pairs.
+//! \return A vector of pairs of intersecting faces.
+std::vector<std::pair<Face, Face>> self_intersections(const SurfaceMesh& mesh);
+
 //! @}
 
 } // namespace pmp

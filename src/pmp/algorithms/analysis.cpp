@@ -221,4 +221,10 @@ std::ostream& operator<<(std::ostream& os, const MeshAnalysis& analysis)
     return os;
 }
 
+std::vector<std::pair<Face, Face>> self_intersections(const SurfaceMesh& mesh)
+{
+    const AABBTree tree(mesh);
+    return tree.self_intersections();
+}
+
 } // namespace pmp

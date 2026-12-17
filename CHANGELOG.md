@@ -10,6 +10,7 @@ This project aims to adhere to [Semantic Versioning](https://semver.org/spec/v2.
 
 ### Added
 
+- Add `self_intersections()` function.
 - Add support for reading and writing PLY files (binary, ascii, vertex colors and normals).
 - Add `find_duplicate_vertices()` function.
 - Add `analyze()` function.
