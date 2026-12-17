@@ -480,6 +480,10 @@ void Polygonal::draw_menu_bar()
             {
                 select_duplicate_vertices();
             }
+            if (ImGui::MenuItem("Intersecting Faces"))
+            {
+                select_intersecting_faces();
+            }
             ImGui::Separator();
             if (ImGui::MenuItem("Grow", "Ctrl+."))
             {
@@ -1287,6 +1291,31 @@ void Polygonal::select_duplicate_vertices()
         if (selected[v])
             n_selected++;
     status_ = "Selected " + std::to_string(n_selected) + " duplicate vertices";
+    update_mesh();
+}
+
+void Polygonal::select_intersecting_faces()
+{
+    auto selected = mesh_.vertex_property<bool>("v:selected");
+
+    if (!tree_)
+        tree_ = std::make_unique<AABBTree>(mesh_);
+
+    const auto intersecting_faces = tree_->self_intersections();
+    for (const auto& pair : intersecting_faces)
+    {
+        for (auto v : mesh_.vertices(pair.first))
+            selected[v] = true;
+        for (auto v : mesh_.vertices(pair.second))
+            selected[v] = true;
+    }
+
+    int n_selected = 0;
+    for (auto v : mesh_.vertices())
+        if (selected[v])
+            n_selected++;
+    status_ = "Selected " + std::to_string(n_selected) +
+              " vertices of intersecting faces";
     update_mesh();
 }
 

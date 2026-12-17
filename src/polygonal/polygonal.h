@@ -57,6 +57,7 @@ private:
     void select_non_manifold();
     void select_isolated_vertices();
     void select_duplicate_vertices();
+    void select_intersecting_faces();
     void invert_selection();
     void grow_selection();
     void shrink_selection();
