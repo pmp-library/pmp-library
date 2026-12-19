@@ -19,6 +19,14 @@
       }
     },
     {
+      "name": "relwithdebinfo",
+      "displayName": "RelWithDebInfo",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
       "name": "coverage",
       "displayName": "Cross-Platform Coverage",
       "binaryDir": "${sourceDir}/build/coverage",
@@ -63,6 +71,10 @@
     {
       "name": "release",
       "configurePreset": "release"
+    },
+    {
+      "name": "relwithdebinfo",
+      "configurePreset": "relwithdebinfo"
     },
     {
       "name": "coverage",
