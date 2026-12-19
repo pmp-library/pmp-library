@@ -113,3 +113,13 @@ TEST(SubdivisionTest, quad_tri_equals_catmull_clark_on_quads)
     for (auto v : mesh.vertices())
         EXPECT_LT(norm(mesh.position(v) - cc.position(v)), 1e-5);
 }
+
+// isolated vertices are kept fixed
+TEST(SubdivisionTest, quad_tri_with_isolated_vertex)
+{
+    auto mesh = icosahedron();
+    const Point p(5, 5, 5);
+    auto v = mesh.add_vertex(p);
+    quad_tri_subdivision(mesh);
+    EXPECT_EQ(mesh.position(v), p);
+}

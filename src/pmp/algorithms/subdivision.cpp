@@ -415,7 +415,12 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
 
     for (auto v : mesh.vertices())
     {
-        if (mesh.is_boundary(v))
+        // isolated vertex?
+        if (mesh.is_isolated(v))
+        {
+            new_pos[v] = points[v];
+        }
+        else if (mesh.is_boundary(v))
         {
             if (boundary_handling == BoundaryHandling::Preserve)
             {
