@@ -423,16 +423,15 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
             }
             else
             {
-                new_pos[v] = 0.5 * points[v];
+                // add the two neighboring vertices along the boundary.
+                // (not all boundary neighbors: an interior edge might
+                // connect two boundary vertices, e.g. at a corner)
+                auto h1 = mesh.halfedge(v);
+                auto h0 = mesh.prev_halfedge(h1);
 
-                // add neighboring vertices on boundary
-                for (auto vv : mesh.vertices(v))
-                {
-                    if (mesh.is_boundary(vv))
-                    {
-                        new_pos[v] += 0.25 * points[vv];
-                    }
-                }
+                new_pos[v] = 0.5 * points[v];
+                new_pos[v] += 0.25 * points[mesh.to_vertex(h1)];
+                new_pos[v] += 0.25 * points[mesh.from_vertex(h0)];
             }
         }
         else
@@ -449,13 +448,16 @@ void quad_tri_subdivision(SurfaceMesh& mesh, BoundaryHandling boundary_handling)
 
             if (n_quads == 0)
             {
-                // vertex is surrounded only by triangles
+                // vertex is surrounded only by triangles:
+                // averaging after linear subdivision reproduces Loop
+                // subdivision if a = 1 - 2*alpha, with Loop's weight
+                // alpha = 5/8 - (3/8 + 1/4 cos(2pi/n))^2
                 const double a =
-                    2.0 *
-                    pow(3.0 / 8.0 +
-                            (std::cos(2.0 * std::numbers::pi / n_faces) - 1.0) /
-                                4.0,
-                        2.0);
+                    2.0 * pow(3.0 / 8.0 +
+                                  std::cos(2.0 * std::numbers::pi / n_faces) /
+                                      4.0,
+                              2.0) -
+                    0.25;
                 const double b = (1.0 - a) / n_faces;
 
                 new_pos[v] = a * points[v];
