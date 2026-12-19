@@ -13,8 +13,12 @@
 
 namespace pmp {
 
-MeshViewer::MeshViewer(const char* title, int width, int height, bool showgui)
-    : TrackballViewer(title, width, height, showgui), renderer_(mesh_)
+MeshViewer::MeshViewer(const char* title, int width, int height, bool showgui,
+                       const RendererFactory& renderer_factory)
+    : TrackballViewer(title, width, height, showgui),
+      renderer_ptr_(renderer_factory ? renderer_factory(mesh_)
+                                     : std::make_unique<Renderer>(mesh_)),
+      renderer_(*renderer_ptr_)
 {
     // setup draw modes
     clear_draw_modes();

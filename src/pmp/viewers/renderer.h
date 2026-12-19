@@ -5,6 +5,8 @@
 
 #include <limits>
 #include <filesystem>
+#include <memory>
+#include <type_traits>
 
 #include "pmp/types.h"
 #include "pmp/viewers/drawable.h"
@@ -26,7 +28,7 @@ public:
     explicit Renderer(const SurfaceMesh& mesh);
 
     //! Default destructor, deletes all OpenGL buffers.
-    ~Renderer();
+    virtual ~Renderer();
 
     //! get front color
     const vec3& front_color() const { return front_color_; }
@@ -88,8 +90,12 @@ public:
     void set_use_colors(bool use_colors) { use_colors_ = use_colors; }
 
     //! Draw the mesh.
-    void draw(const mat4& projection_matrix, const mat4& modelview_matrix,
-              const std::string& draw_mode);
+    //! \details Derived classes can override this function to add draw modes,
+    //! e.g., using their own shaders on the vertex array object, see
+    //! MeshViewer::MeshViewer().
+    virtual void draw(const mat4& projection_matrix,
+                      const mat4& modelview_matrix,
+                      const std::string& draw_mode);
 
     //! Update all OpenGL buffers for rendering.
     void update_opengl_buffers();
@@ -220,5 +226,18 @@ protected:
     // Overlay drawables
     std::vector<std::shared_ptr<Drawable>> overlays_;
 };
+
+//! \brief Create a renderer of type \p DerivedRenderer for \p mesh.
+//! \details Can be passed as renderer factory to MeshViewer::MeshViewer(),
+//! e.g., \c make_renderer<MyRenderer>, where \c MyRenderer is derived from
+//! Renderer and constructible from a SurfaceMesh.
+//! \ingroup viewers
+template <class DerivedRenderer>
+std::unique_ptr<Renderer> make_renderer(const SurfaceMesh& mesh)
+{
+    static_assert(std::is_base_of_v<Renderer, DerivedRenderer>,
+                  "DerivedRenderer has to be derived from Renderer");
+    return std::make_unique<DerivedRenderer>(mesh);
+}
 
 } // namespace pmp

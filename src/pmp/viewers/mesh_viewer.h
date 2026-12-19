@@ -4,6 +4,8 @@
 #pragma once
 
 #include <filesystem>
+#include <functional>
+#include <memory>
 #include "pmp/viewers/trackball_viewer.h"
 #include "pmp/surface_mesh.h"
 #include "pmp/viewers/renderer.h"
@@ -15,8 +17,20 @@ namespace pmp {
 class MeshViewer : public TrackballViewer
 {
 public:
+    //! function creating the renderer of a mesh
+    using RendererFactory =
+        std::function<std::unique_ptr<Renderer>(const SurfaceMesh&)>;
+
     //! constructor
-    MeshViewer(const char* title, int width, int height, bool showgui = true);
+    //! \param title window title
+    //! \param width window width
+    //! \param height window height
+    //! \param showgui whether to show the ImGui interface
+    //! \param renderer_factory optionally creates the renderer of mesh_, e.g.,
+    //! a class derived from Renderer that adds draw modes, see
+    //! make_renderer(). By default, a Renderer is used.
+    MeshViewer(const char* title, int width, int height, bool showgui = true,
+               const RendererFactory& renderer_factory = nullptr);
 
     //! destructor
     ~MeshViewer() override = default;
@@ -56,7 +70,13 @@ public:
 
 protected:
     SurfaceMesh mesh_;
-    Renderer renderer_;
+
+private:
+    // owns the renderer, which has to be created after mesh_
+    std::unique_ptr<Renderer> renderer_ptr_;
+
+protected:
+    Renderer& renderer_;
     std::filesystem::path filename_; //!< the current file
     float crease_angle_;
     int point_size_;
