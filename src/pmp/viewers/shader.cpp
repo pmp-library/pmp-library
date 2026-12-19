@@ -30,7 +30,9 @@ void Shader::cleanup()
     shaders_.clear();
 }
 
-void Shader::source(const char* vshader, const char* fshader)
+void Shader::source(const char* vshader, const char* fshader,
+                    const char* gshader, const char* tcshader,
+                    const char* teshader)
 {
     GLint id;
 
@@ -48,6 +50,27 @@ void Shader::source(const char* vshader, const char* fshader)
     id = compile(fshader, GL_FRAGMENT_SHADER);
     glAttachShader(pid_, id);
 
+    // tessellation control shader
+    if (tcshader)
+    {
+        id = compile(tcshader, GL_TESS_CONTROL_SHADER);
+        glAttachShader(pid_, id);
+    }
+
+    // tessellation evaluation shader
+    if (teshader)
+    {
+        id = compile(teshader, GL_TESS_EVALUATION_SHADER);
+        glAttachShader(pid_, id);
+    }
+
+    // geometry shader
+    if (gshader)
+    {
+        id = compile(gshader, GL_GEOMETRY_SHADER);
+        glAttachShader(pid_, id);
+    }
+
     // link program
     link();
 }
@@ -55,45 +78,25 @@ void Shader::source(const char* vshader, const char* fshader)
 void Shader::load(const char* vfile, const char* ffile, const char* gfile,
                   const char* tcfile, const char* tefile)
 {
-    GLint id;
-
     // cleanup existing shaders first
     cleanup();
 
-    // create program
-    pid_ = glCreateProgram();
-
-    // vertex shader
-    id = load_and_compile(vfile, GL_VERTEX_SHADER);
-    glAttachShader(pid_, id);
-
-    // fragment shader
-    id = load_and_compile(ffile, GL_FRAGMENT_SHADER);
-    glAttachShader(pid_, id);
-
-    // tessellation control shader
-    if (tcfile)
-    {
-        id = load_and_compile(tcfile, GL_TESS_CONTROL_SHADER);
-        glAttachShader(pid_, id);
-    }
-
-    // tessellation evaluation shader
-    if (tefile)
-    {
-        id = load_and_compile(tefile, GL_TESS_EVALUATION_SHADER);
-        glAttachShader(pid_, id);
-    }
-
-    // geometry shader
+    // read sources of the shaders that are used
+    std::string vsource, fsource, gsource, tcsource, tesource;
+    load(vfile, vsource);
+    load(ffile, fsource);
     if (gfile)
-    {
-        id = load_and_compile(gfile, GL_GEOMETRY_SHADER);
-        glAttachShader(pid_, id);
-    }
+        load(gfile, gsource);
+    if (tcfile)
+        load(tcfile, tcsource);
+    if (tefile)
+        load(tefile, tesource);
 
-    // link program
-    link();
+    // compile and link
+    source(vsource.c_str(), fsource.c_str(),
+           gfile ? gsource.c_str() : nullptr,
+           tcfile ? tcsource.c_str() : nullptr,
+           tefile ? tesource.c_str() : nullptr);
 }
 
 void Shader::link()
@@ -161,13 +164,6 @@ GLint Shader::compile(const char* source, GLenum type)
     }
 
     return id;
-}
-
-GLint Shader::load_and_compile(const char* filename, GLenum type)
-{
-    std::string source;
-    load(filename, source);
-    return compile(source.c_str(), type);
 }
 
 void Shader::use()

@@ -21,10 +21,17 @@ public:
     //! Indicate if shader is valid.
     bool is_valid() const { return pid_ != 0; }
 
-    //! Get source from strings, compile, and link vertex and fragment shader.
-    //! \param vshader string with the address to the vertex shader
-    //! \param fshader string with the address to the fragment shader
-    void source(const char* vshader, const char* fshader);
+    //! Get source from strings, compile, and link vertex and fragment shader,
+    //! and optional geometry and tessellation shaders.
+    //! Unused shaders should be nullptr.
+    //! \param vshader source of the vertex shader
+    //! \param fshader source of the fragment shader
+    //! \param gshader source of the geometry shader
+    //! \param tcshader source of the tessellation control shader
+    //! \param teshader source of the tessellation evaluation shader
+    void source(const char* vshader, const char* fshader,
+                const char* gshader = nullptr, const char* tcshader = nullptr,
+                const char* teshader = nullptr);
 
     //! Load from file, compile, and link vertex and fragment shader,
     //! and optional geometry and tessellation shaders.
@@ -88,11 +95,8 @@ private:
     // load shader from file, return as string
     void load(const char* filename, std::string& source);
 
-    // compile a vertex/fragment shader
+    // compile a shader of the given type
     GLint compile(const char* source, GLenum type);
-
-    // loads a vertex/fragment shader from a file and compiles it
-    GLint load_and_compile(const char* filename, GLenum type);
 
     // relink: use this after setting/changing attrib location
     void link();
