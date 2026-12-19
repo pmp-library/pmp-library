@@ -90,7 +90,8 @@ void CurvatureAnalyzer::analyze(unsigned int post_smoothing_steps)
     coordinates_to_matrix(mesh_, X);
     DenseMatrix LX = L * X;
 
-    // mean curvature as norm of Laplace
+    // mean curvature as norm of Laplace, its sign determined by the vertex
+    // normal (positive for convex regions, e.g., a sphere with outward normals)
     // Gauss curvatures as angle deficit
     // min/max from mean/gauss
     for (auto v : mesh_.vertices())
@@ -114,7 +115,12 @@ void CurvatureAnalyzer::analyze(unsigned int post_smoothing_steps)
                 sum_angles += angle(p1 - p0, p2 - p0);
             }
 
-            mean = 0.5 * LX.row(v.idx()).norm() / area;
+            // the Laplace vector LX is -2*area*mean*normal
+            const Normal n = vertex_normal(mesh_, v);
+            const Point lx = LX.row(v.idx()).transpose();
+            mean = 0.5 * norm(lx) / area;
+            if (lx[0] * n[0] + lx[1] * n[1] + lx[2] * n[2] > 0.0)
+                mean = -mean;
             gauss = (2.0 * std::numbers::pi - sum_angles) / area;
 
             const Scalar s = sqrt(std::max(Scalar(0.0), mean * mean - gauss));
@@ -364,6 +370,9 @@ void curvature_to_texture_coordinates(SurfaceMesh& mesh)
     auto curvatures = mesh.get_vertex_property<Scalar>("v:curv");
     assert(curvatures);
 
+    if (mesh.n_vertices() == 0)
+        return;
+
     // sort curvature values
     std::vector<Scalar> values;
     values.reserve(mesh.n_vertices());
@@ -372,29 +381,33 @@ void curvature_to_texture_coordinates(SurfaceMesh& mesh)
         values.push_back(curvatures[v]);
     }
     std::ranges::sort(values);
-    const unsigned int n = values.size() - 1;
-    // std::cout << "curvatures in [" << values[0] << ", " << values[n] << "]\n";
+    const size_t n = values.size() - 1;
 
     // clamp upper/lower 5%
-    const unsigned int i = n / 20;
+    const size_t i = n / 20;
     const Scalar kmin = values[i];
-    Scalar kmax = values[n - 1 - i];
+    Scalar kmax = values[n - i];
 
     // generate 1D texture coordinates
     auto tex = mesh.vertex_property<TexCoord>("v:tex");
-    if (kmin < 0.0) // signed
+    if (kmin < 0.0) // signed: map [-kmax, kmax] to [0, 1]
     {
         kmax = std::max(fabs(kmin), fabs(kmax));
         for (auto v : mesh.vertices())
         {
-            tex[v] = TexCoord((0.5f * curvatures[v] / kmax) + 0.5f, 0.0);
+            const Scalar t = 0.5 * curvatures[v] / kmax + 0.5;
+            tex[v] = TexCoord(std::clamp(t, Scalar(0), Scalar(1)), 0.0);
         }
     }
-    else // unsigned
+    else // unsigned: map [kmin, kmax] to [0, 1]
     {
+        // constant curvature (e.g., a plane): avoid division by zero
+        const Scalar range = kmax - kmin;
         for (auto v : mesh.vertices())
         {
-            tex[v] = TexCoord((curvatures[v] - kmin) / (kmax - kmin), 0.0);
+            const Scalar t =
+                range > 0.0 ? (curvatures[v] - kmin) / range : Scalar(0);
+            tex[v] = TexCoord(std::clamp(t, Scalar(0), Scalar(1)), 0.0);
         }
     }
 }
