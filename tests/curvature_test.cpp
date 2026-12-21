@@ -94,11 +94,13 @@ TEST_F(CurvatureTest, signed_curvature)
     {
         for (Scalar s : {Scalar(1), Scalar(-1)})
         {
-            auto mesh = paraboloid(s);
-            EXPECT_NEAR(apex_curvature(mesh, Curvature::Mean, tensor), -s, 0.05);
+            mesh = paraboloid(s);
+            EXPECT_NEAR(apex_curvature(mesh, Curvature::Mean, tensor), -s,
+                        0.05);
             EXPECT_NEAR(apex_curvature(mesh, Curvature::Min, tensor), -s, 0.05);
             EXPECT_NEAR(apex_curvature(mesh, Curvature::Max, tensor), -s, 0.05);
-            EXPECT_NEAR(apex_curvature(mesh, Curvature::Gauss, tensor), 1, 0.05);
+            EXPECT_NEAR(apex_curvature(mesh, Curvature::Gauss, tensor), 1,
+                        0.05);
         }
     }
 }
@@ -106,7 +108,7 @@ TEST_F(CurvatureTest, signed_curvature)
 TEST_F(CurvatureTest, texture_coordinates_constant_curvature)
 {
     // a plane has zero curvature everywhere
-    auto mesh = plane(4);
+    mesh = plane(4);
     curvature(mesh, Curvature::Mean);
     curvature_to_texture_coordinates(mesh);
     auto tex = mesh.vertex_property<TexCoord>("v:tex");
