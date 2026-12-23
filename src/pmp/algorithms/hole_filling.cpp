@@ -247,6 +247,10 @@ void HoleFilling::triangulate_hole(Halfedge h)
         if (end - start < 2)
             continue;
         const int split = index_[start][end];
+        if (split < 0)
+        {
+            throw InvalidInputException("triangulate_hole: No valid triangulation.");
+        }
 
         mesh_.add_triangle(hole_vertex(start), hole_vertex(split),
                            hole_vertex(end));
@@ -270,6 +274,12 @@ HoleFilling::Weight HoleFilling::compute_weight(int i, int j, int k) const
     // in an invalid triangulation -> prevent by giving infinite weight
     if (is_interior_edge(a, b) || is_interior_edge(b, c) ||
         is_interior_edge(c, a))
+    {
+        return {};
+    }
+
+    // a sub-polygon without a valid triangulation has no split vertex (-1)
+    if ((i + 1 != j && index_[i][j] < 0) || (j + 1 != k && index_[j][k] < 0))
     {
         return {};
     }
